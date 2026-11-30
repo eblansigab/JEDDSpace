@@ -21,13 +21,11 @@ export async function storeHash(file,hash){
         transaction_hash: tx.hash
     })
 
-    console.log(data)
 
     if(error)throw error
 }
 
 export async function verifyHash(hash){
     const isVerified = await contract.verifyHash(hash)
-    console.log(isVerified)
     return isVerified
 }

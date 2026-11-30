@@ -23,7 +23,7 @@ const savePendingEmployee = (payload) => {
   try {
     localStorage.setItem(PENDING_EMPLOYEE_KEY, JSON.stringify(payload));
   } catch (e) {
-    console.error('Failed to save pending employee data:', e);
+    console.error('Failed to save pending employee data:', e?.message ?? String(e));
   }
 };
 
@@ -88,7 +88,7 @@ export const getEmployeeEmailByUsername = async (username) => {
       return data.email;
     }
   } catch (error) {
-    console.warn('[authService] Browser username lookup failed; trying API fallback.', error);
+    console.warn('Browser username lookup failed; trying API fallback:', error?.message ?? String(error));
   }
 
   const response = await fetch('/api/auth', {
@@ -134,7 +134,7 @@ export const createEmployeeRecord = async (authUserId, employeeData, selectedRol
     .maybeSingle();
 
   if (checkError) {
-    console.error('Error checking existing employee:', checkError);
+    console.error('Failed to check existing employee:', checkError?.message ?? String(checkError));
   }
 
   if (existing) {
@@ -195,7 +195,7 @@ export const createEmployeeRecord = async (authUserId, employeeData, selectedRol
           }))
         )
     } catch (roleErr) {
-      console.error('[createEmployeeRecord] Failed to write employee_roles:', roleErr);
+      console.error('Failed to write employee roles:', roleErr?.message ?? String(roleErr));
     }
   }
 
@@ -312,7 +312,7 @@ export const registerUser = async (
       .single()
 
     if (createError) {
-      console.warn('[registerUser] Failed to create employee for existing auth user:', createError)
+      console.warn('Failed to create employee for existing auth user:', createError?.message ?? String(createError))
       savePendingEmployee({
         email,
         username: normalizedUsername,
@@ -426,10 +426,7 @@ export const registerUser = async (
       .single();
 
     if (insertError) {
-      console.warn(
-        '[registerUser] Immediate employee insert failed. Will retry after verification.',
-        insertError
-      );
+      console.warn('Employee insert failed; will retry after verification:', insertError?.message ?? String(insertError));
       
       savePendingEmployee({
         email,
@@ -450,7 +447,7 @@ export const registerUser = async (
     clearPendingEmployee()
     return { ...data, employeeCreated: true }
   } catch (e) {
-    console.warn('[registerUser] Employee creation threw error:', e)
+    console.warn('Employee creation failed:', e?.message ?? String(e))
     const pendingRoleName = String(position || role || 'employee').trim() || 'employee'
     
     savePendingEmployee({
@@ -537,7 +534,6 @@ export const logoutUser = async () => {
   let signOutTimedOut = false
 
   try {
-    console.log('[DEBUG-LOGOUT] authService step 0: before getSession()')
     const timeoutMarker = Symbol('logout-session-timeout')
     let timeoutId
     const sessionResult = await Promise.race([
@@ -550,27 +546,18 @@ export const logoutUser = async () => {
 
     if (sessionResult === timeoutMarker) {
       sessionCheckTimedOut = true
-      console.log('[DEBUG-LOGOUT] authService step 0.1: getSession() timed out after 4 seconds')
     } else {
-      console.log('[DEBUG-LOGOUT] authService step 0.1: getSession() resolved')
       session = sessionResult?.data?.session || null
     }
   } catch {
     session = null
   }
 
-  console.log('[DEBUG-LOGOUT] authService step 1: logoutUser() entered', {
-    now: Date.now(),
-    hasSession: !!session,
-  })
-
   if (!sessionCheckTimedOut) {
-    console.log('[DEBUG-LOGOUT] authService step 2: before ensureFreshSession()')
     await ensureFreshSession().catch(() => null);
   } else {
-    console.log('[DEBUG-LOGOUT] authService step 2: skipping ensureFreshSession() after timeout')
+    // Session check timed out, so skip refreshing.
   }
-  console.log('[DEBUG-LOGOUT] authService step 3: before supabaseClient.auth.signOut()')
   const signOutTimeoutMarker = Symbol('logout-sign-out-timeout')
   let signOutTimeoutId
   const signOutResult = await Promise.race([
@@ -583,21 +570,12 @@ export const logoutUser = async () => {
 
   if (signOutResult === signOutTimeoutMarker) {
     signOutTimedOut = true
-    console.log('[DEBUG-LOGOUT] authService step 4: signOut() timed out after 4 seconds; continuing')
   } else {
     const { error } = signOutResult
-    console.log('[DEBUG-LOGOUT] authService step 4: supabaseClient.auth.signOut() resolved', {
-      hasError: !!error,
-    })
     if (error) throw error
   }
 
   clearLocalAuthState({ clearSupabaseStorage: signOutTimedOut })
-  console.log('[DEBUG-LOGOUT] authService step 5: local app state cleared', {
-    signOutTimedOut,
-  })
-
-  console.log('[DEBUG-LOGOUT] authService step 6: logoutUser() complete')
   return { success: true, signOutTimedOut }
 };
 
@@ -612,18 +590,13 @@ export const clearLocalAuthState = ({ clearSupabaseStorage = false } = {}) => {
 }
 
 export const logoutAllDevices = async () => {
-  console.log('[authService] logoutAllDevices start', {
-    now: Date.now(),
-  })
-
   await ensureFreshSession().catch(() => null);
   const { error } = await supabaseClient.auth.signOut({
     scope: 'global',
   });
   if (error) throw error;
 
-  console.log('[authService] logoutAllDevices complete')
-  return true;
+  return true
 };
 
 export const updateUserPassword = async (newPassword) => {

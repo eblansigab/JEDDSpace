@@ -123,7 +123,6 @@ async getUploadHistory(userId) {
         .select()
         .single()
 
-    console.log(hash)
     storeHash(file,hash)
 
 

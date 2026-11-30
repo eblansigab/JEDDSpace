@@ -28,7 +28,7 @@ const ensureEmployeeRecord = async (user) => {
       .maybeSingle()
 
     if (selectError) {
-      console.error('[AuthContext] Error checking for existing employee record:', selectError)
+      console.error('Failed to check employee record:', selectError?.message ?? String(selectError))
       return null
     }
 
@@ -76,14 +76,13 @@ const ensureEmployeeRecord = async (user) => {
       .single()
 
     if (insertError) {
-      console.error('[AuthContext] Error auto-creating employee record:', insertError)
+      console.error('Failed to create employee record:', insertError?.message ?? String(insertError))
       return null
     }
 
-    console.log('[AuthContext] Auto-created employee record for user:', user.id)
     return inserted
   } catch (e) {
-    console.error('[AuthContext] Unexpected error in ensureEmployeeRecord:', e)
+    console.error('Failed to ensure employee record:', e?.message ?? String(e))
     return null
   }
 }
@@ -115,7 +114,7 @@ export const AuthProvider = ({ children }) => {
       if (expiresAtMs <= refreshThresholdMs) {
         const { data: refreshed, error: refreshError } = await supabaseClient.auth.refreshSession()
         if (refreshError) {
-          console.warn('[AuthContext] Session refresh failed, continuing with current session:', refreshError)
+          console.warn('Session refresh failed; continuing with current session:', refreshError?.message ?? String(refreshError))
           return session
         }
 
@@ -124,7 +123,7 @@ export const AuthProvider = ({ children }) => {
 
       return session
     } catch (err) {
-      console.warn('[AuthContext] refreshSessionIfNeeded failed:', err)
+      console.warn('Failed to refresh session:', err?.message ?? String(err))
       return null
     }
   }
@@ -176,7 +175,7 @@ export const AuthProvider = ({ children }) => {
           .maybeSingle()
 
         if (error) {
-          console.error('[AuthContext] Error loading employee profile:', error)
+          console.error('Failed to load employee profile:', error?.message ?? String(error))
           if (mounted) setProfile(null)
         } else if (data) {
           if (mounted) setProfile(withRoleDerivedFields(data))
@@ -198,7 +197,7 @@ export const AuthProvider = ({ children }) => {
         const session = await refreshSessionIfNeeded()
         await loadUser(session, true)
       } catch (err) {
-        console.error('[AuthContext] Initialization error:', err)
+        console.error('Failed to initialize authentication:', err?.message ?? String(err))
         if (mounted) {
           setUser(null)
           setProfile(null)
