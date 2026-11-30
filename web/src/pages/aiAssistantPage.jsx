@@ -21,31 +21,13 @@ const SESSION_LIST_STORAGE_KEY = 'jeddspace_ai_sessions'
 const createSessionId = () => `session_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 
 const logAssistantError = (label, error, meta = {}) => {
-  const entry = {
-    timestamp: new Date().toISOString(),
-    label,
-    message: error?.message ?? String(error),
-    details: error?.details ?? null,
-    hint: error?.hint ?? null,
-    code: error?.code ?? null,
-    stack: error?.stack ?? null,
-    error,
-    ...meta,
-  }
-  console.error('[AiAssistantPage]', JSON.stringify(entry))
+  console.error(`[AiAssistantPage] ${label}`, error?.message ?? String(error))
 }
 
 const logSaveCall = (saveCallCountRef, lastSaveTimestampRef, sessionId, messageCount, payloadSize) => {
   const now = new Date().toISOString()
   saveCallCountRef.current += 1
   lastSaveTimestampRef.current = now
-  console.log('[HistorySave]', JSON.stringify({
-    timestamp: now,
-    sessionId,
-    messageCount,
-    payloadSize,
-    callCount: saveCallCountRef.current,
-  }))
 }
 
 const getStoredSessionId = () => {

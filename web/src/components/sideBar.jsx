@@ -36,34 +36,25 @@ const Sidebar = () => {
   const handleLogout = async () => {
     if (isLoggingOut) return
     setIsLoggingOut(true)
-    console.log('[DEBUG-LOGOUT] sidebar step 1: before confirmation dialog')
     const confirmation = await alertService.confirm({
       title: 'Log out?',
       text: 'You will be logged out of your session.',
       confirmButtonText: 'Log out',
       cancelButtonText: 'Cancel'
     })
-    console.log('[DEBUG-LOGOUT] sidebar step 2: confirmation resolved', {
-      isConfirmed: confirmation.isConfirmed,
-    })
-
     if (!confirmation.isConfirmed) {
       setIsLoggingOut(false)
       return
     }
 
     try {
-      console.log('[DEBUG-LOGOUT] sidebar step 3: before logoutUser()')
       const logoutResult = await logoutUser()
-      console.log('[DEBUG-LOGOUT] sidebar step 4: logoutUser() resolved')
       clearAuthState()
       document.body.classList.remove('sidebar-collapsed', 'mobile-sidebar-open')
       if (logoutResult?.signOutTimedOut) {
-        console.log('[DEBUG-LOGOUT] sidebar recovery: reloading after signOut timeout')
         window.location.reload()
         return
       }
-      console.log('[DEBUG-LOGOUT] sidebar step 5: before navigate(/)')
       navigate('/')
     } catch (error) {
       console.error('Error logging out:', error)

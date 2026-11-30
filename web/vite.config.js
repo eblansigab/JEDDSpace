@@ -216,9 +216,9 @@ const loadManageableRoles = async (client, req) => {
 }
 
 const createAuthDevMiddleware = (env) => {
-  const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL || 'https://eoxjathcdzhvdnqifgny.supabase.co'
+  const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY
-  const client = serviceRoleKey
+  const client = supabaseUrl && serviceRoleKey
     ? createClient(supabaseUrl, serviceRoleKey, {
         auth: {
           autoRefreshToken: false,
@@ -237,7 +237,7 @@ const createAuthDevMiddleware = (env) => {
     if (!client) {
       sendJson(res, 500, {
         success: false,
-        error: 'Authentication service is not configured. Set SUPABASE_SERVICE_ROLE_KEY in web/.env.local.',
+        error: 'Authentication service is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in web/.env.local.',
       })
       return
     }
@@ -421,6 +421,12 @@ export default defineConfig(({ mode }) => {
   }
   if (env.SUPABASE_URL) {
     process.env.SUPABASE_URL = env.SUPABASE_URL
+  }
+  if (env.GROQ_API_KEY) {
+    process.env.GROQ_API_KEY = env.GROQ_API_KEY
+  }
+  if (env.GROQ_VISION_MODEL) {
+    process.env.GROQ_VISION_MODEL = env.GROQ_VISION_MODEL
   }
 
   return {

@@ -176,7 +176,9 @@ const ProfileSettings = () => {
         setAuditLogs([initialAudit])
         localStorage.setItem(API_KEY_STORAGE, initialKey)
         saveAuditLogs([initialAudit])
-      }).catch(console.error)
+      }).catch((error) => {
+        console.error('Failed to initialize API key:', error?.message ?? String(error))
+      })
     }
   }, [user, isAdmin])
 
@@ -220,7 +222,7 @@ const ProfileSettings = () => {
 
       await alertService.success('Profile details updated successfully.')
     } catch (error) {
-      console.error(error.message)
+      console.error('Failed to update API key:', error?.message ?? String(error))
       await alertService.error('Failed to update profile details.')
     }
   }
@@ -295,33 +297,25 @@ const ProfileSettings = () => {
   const handleLogout = async () => {
     if (isLoggingOut) return
     setIsLoggingOut(true)
-    console.log('[DEBUG-LOGOUT] profile step 1: before confirmation dialog')
     const confirmation = await alertService.confirm({
       title: 'Log out?',
       text: 'You will be logged out of your session.',
       confirmButtonText: 'Log out',
       cancelButtonText: 'Cancel'
     })
-    console.log('[DEBUG-LOGOUT] profile step 2: confirmation resolved', {
-      isConfirmed: confirmation.isConfirmed,
-    })
-
     if (!confirmation.isConfirmed) {
       setIsLoggingOut(false)
       return
     }
 
     try {
-      console.log('[DEBUG-LOGOUT] profile step 3: before logoutUser()')
       const logoutResult = await logoutUser()
-      console.log('[DEBUG-LOGOUT] profile step 4: logoutUser() resolved')
       clearAuthState()
       document.body.classList.remove('sidebar-collapsed', 'mobile-sidebar-open')
       if (logoutResult?.signOutTimedOut) {
         window.location.reload()
         return
       }
-      console.log('[DEBUG-LOGOUT] profile step 5: before navigate(/)')
       navigate('/')
     } catch (error) {
       console.error('Error logging out:', error)
@@ -798,7 +792,7 @@ const ProfileSettings = () => {
               {JSON.stringify({
                 header: { alg: 'HS256', typ: 'JWT' },
                 payload: {
-                  iss: 'https://supabase.co',
+                  iss: import.meta.env.VITE_SUPABASE_URL,
                   aud: 'authenticated',
                   sub: user?.id,
                   email: user?.email,

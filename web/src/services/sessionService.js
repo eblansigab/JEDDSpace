@@ -47,7 +47,7 @@ export const getIpAddress = async () => {
     const data = await res.json()
     return data.ip || '112.198.115.6'
   } catch (e) {
-    console.warn('Failed to fetch public IP, using fallback:', e)
+    console.warn('Failed to fetch public IP; using fallback:', e?.message ?? String(e))
     return '112.198.115.6' // fallback IP
   }
 }
@@ -121,7 +121,7 @@ const ipAddress = 'Unknown'
         return data.session_id
       }
     } catch (err) {
-      console.error('Error creating database session:', err)
+      console.error('Failed to create database session:', err?.message ?? String(err))
     }
     return null
   },
@@ -142,7 +142,7 @@ const ipAddress = 'Unknown'
         })
         .eq('session_id', sessionId)
     } catch (err) {
-      console.error('Error updating session activity:', err)
+      console.error('Failed to update session activity:', err?.message ?? String(err))
     }
   },
 
@@ -170,7 +170,7 @@ const ipAddress = 'Unknown'
         last_active_display: formatRelativeTime(session.last_active)
       }))
     } catch (err) {
-      console.error('Error fetching active sessions:', err)
+      console.error('Failed to fetch active sessions:', err?.message ?? String(err))
       return []
     }
   },
@@ -194,7 +194,7 @@ const ipAddress = 'Unknown'
       }
       return true
     } catch (err) {
-      console.error('Error revoking session:', err)
+      console.error('Failed to revoke session:', err?.message ?? String(err))
       throw err
     }
   },
@@ -214,7 +214,7 @@ const ipAddress = 'Unknown'
       localStorage.removeItem(SESSION_STORAGE_KEY)
       return true
     } catch (err) {
-      console.error('Error revoking all sessions:', err)
+      console.error('Failed to revoke all sessions:', err?.message ?? String(err))
       throw err
     }
   },

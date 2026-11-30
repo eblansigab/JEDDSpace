@@ -93,13 +93,6 @@ export const PermissionProvider = ({ children }) => {
           return
         }
 
-        console.log('[PermissionContext] requesting current-permissions', {
-          hasSession: !!session,
-          hasAccessToken: !!session?.access_token,
-          expiresAt: session?.expires_at,
-          now: Date.now(),
-        })
-
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), 8000)
 
@@ -115,14 +108,6 @@ export const PermissionProvider = ({ children }) => {
           })
 
           result = await response.json().catch(() => ({}))
-
-          console.log('[PermissionContext] current-permissions response', {
-            ok: response.ok,
-            status: response.status,
-            hasResult: !!result,
-            success: result?.success,
-            permissionsCount: Array.isArray(result?.permissions || result?.data?.permissions) ? (result?.permissions || result?.data?.permissions).length : 0,
-          })
 
           if (!response.ok || result?.success === false) {
             if (response.status === 401) {
@@ -153,7 +138,6 @@ export const PermissionProvider = ({ children }) => {
         })
 
         if (mounted) {
-          console.log('Loaded Permissions:', userPermissions)
           setPermissions(userPermissions)
         }
       } catch (err) {

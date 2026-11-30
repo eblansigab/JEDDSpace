@@ -2,7 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://eoxjathcdzhvdnqifgny.supabase.co'
+const SUPABASE_URL = process.env.SUPABASE_URL
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 let cachedClient = null
@@ -11,7 +11,10 @@ export const getSupabaseServerClient = () => {
   if (cachedClient) return cachedClient
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    throw new Error('Supabase server credentials are not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
+    const missingVariables = []
+    if (!SUPABASE_URL) missingVariables.push('SUPABASE_URL')
+    if (!SUPABASE_KEY) missingVariables.push('SUPABASE_SERVICE_ROLE_KEY')
+    throw new Error('Missing required environment variable(s): ' + missingVariables.join(', ') + '. See web/.env.example.')
   }
 
   cachedClient = createClient(SUPABASE_URL, SUPABASE_KEY, {

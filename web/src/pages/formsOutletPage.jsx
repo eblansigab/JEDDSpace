@@ -46,7 +46,6 @@ const FormsOutletPage = () => {
       ])
       setLeaveForms(leaveData.filter(id=>id.employee_id!=profile.employee_id && (id.employee!=null && id.employee.role.hierarchy_level>data[0].hierarchy_level)) || [])
       setBusinessForms(businessData.filter(id=>id.employee_id!=profile.employee_id && (id.employee!=null && id.employee.role.hierarchy_level>data[0].hierarchy_level)) || [])
-      console.log(leaveData.filter(id=>(id.employee!=null && id.employee.role.hierarchy_level>data[0].hierarchy_level)))
     } catch (error) {
       console.error(error.message)
       await alertService.error('Failed to load forms')
