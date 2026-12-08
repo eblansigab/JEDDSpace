@@ -5,14 +5,7 @@ import { useAuth } from '../services/authContext'
 import { alertService } from '../utils/alertService'
 import { createLeaveForm } from '../services/messageService'
 import { documentService } from '../services/documentService'
-
-
-const LEAVE_TYPES = [
-  { value: 'VL', label: 'Vacation Leave' },
-  { value: 'SL', label: 'Sick Leave' },
-  { value: 'EL', label: 'Emergency Leave' },
-  { value: 'OL', label: 'Official Business' },
-]
+import { LEAVE_TYPES } from '../constants/leaveTypes'
 
 const LeaveFormPage = () => {
   const { profile } = useAuth()
@@ -29,10 +22,10 @@ const LeaveFormPage = () => {
 
   const isSickLeave = leaveType === 'SL'
   const isVacationLeave = leaveType === 'VL'
-  const isOfficialBusiness = leaveType === 'OL'
+  const isOtherLeave = leaveType === 'OL'
 
   const validate = () => {
-    if (isVacationLeave || isOfficialBusiness) {
+    if (isVacationLeave || isOtherLeave) {
       if (!startDate || !endDate) {
         alertService.error('Please select both start and end dates.')
         return false
@@ -88,7 +81,7 @@ const LeaveFormPage = () => {
         type: leaveType,
         reason: finalReason,
         createdBy: profile?.user_id,
-        ...(isVacationLeave || isOfficialBusiness
+        ...(isVacationLeave || isOtherLeave
           ? { startDate, endDate }
           : { startDate: sickDate, endDate: returnedDate }),
       }
@@ -137,11 +130,9 @@ const LeaveFormPage = () => {
             ))}
           </select>
 
-          {(isVacationLeave || isOfficialBusiness) && (
+          {(isVacationLeave || isOtherLeave) && (
             <>
-              <label className="block mt-4">
-                {isOfficialBusiness ? 'Duration' : 'Duration'}
-              </label>
+              <label className="block mt-4">Duration</label>
               <div className="flex-initial gap-4" style={{ display: 'flex', alignItems: 'center' }}>
                 <input
                   type="date"

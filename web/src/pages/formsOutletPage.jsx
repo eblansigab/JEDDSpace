@@ -9,6 +9,7 @@ import { usePermissions } from '../contexts/PermissionContext'
 import { Button, PageHeader } from '../components'
 import { getLeaveForms, getBusinessForms } from '../services/messageService'
 import { notificationService } from '../services/notificationService'
+import { getLeaveTypeLabel } from '../constants/leaveTypes'
 
 const LoadingState = () => (
   <div className="analytics-loading">
@@ -77,7 +78,7 @@ const FormsOutletPage = () => {
         const formTypeLabel = table === 'leaveform' ? 'Leave Form' : 'Official Business Form'
         const actionLabel = status === 'approved' ? 'approved' : 'rejected'
         const summary = table === 'leaveform'
-          ? `${form?.type || 'Leave'} | ${form?.start_date ? new Date(form.start_date).toLocaleDateString() : ''} → ${form?.end_date ? new Date(form.end_date).toLocaleDateString() : ''}`
+          ? `${getLeaveTypeLabel(form?.type)} | ${form?.start_date ? new Date(form.start_date).toLocaleDateString() : ''} → ${form?.end_date ? new Date(form.end_date).toLocaleDateString() : ''}`
           : `${form?.location || ''} | ${form?.start_date ? new Date(form.start_date).toLocaleDateString() : ''} → ${form?.end_date ? new Date(form.end_date).toLocaleDateString() : ''}`
 
         const message = reason
@@ -117,9 +118,11 @@ const FormsOutletPage = () => {
   const filteredLeaveForms = leaveForms.filter((form) => {
     const query = searchTerm.toLowerCase()
     const name = `${form.employee?.first_name || ''} ${form.employee?.last_name || ''}`.toLowerCase()
+    const typeLabel = String(getLeaveTypeLabel(form.type)).toLowerCase()
     return (
       name.includes(query) ||
       String(form.type || '').toLowerCase().includes(query) ||
+      typeLabel.includes(query) ||
       String(form.status || '').toLowerCase().includes(query)
     )
   })
@@ -233,7 +236,7 @@ const FormsOutletPage = () => {
                           <div style={{ minWidth: 0 }}>
                             <div className="form-card-title" style={{ fontWeight: 600, fontSize: 15 }}>{employeeName}</div>
                             <div className="form-card-meta" style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>
-                              {form.type || 'Leave'}{form.employee?.department ? ` · ${form.employee.department}` : ''}
+                              {getLeaveTypeLabel(form.type)}{form.employee?.department ? ` · ${form.employee.department}` : ''}
                             </div>
                             <div className="form-card-meta" style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
                               {form.start_date ? new Date(form.start_date).toLocaleDateString() : ''} → {form.end_date ? new Date(form.end_date).toLocaleDateString() : ''}
